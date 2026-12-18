@@ -431,7 +431,10 @@ def _register_idf_components():
 
 
 async def to_code(config):
-    if hasattr(esp32, "include_builtin_idf_component"):
+    # ESP-IDF 6 moved cJSON out of the built-in json component.
+    if hasattr(esp32, "idf_version") and esp32.idf_version() >= cv.Version(6, 0, 0):
+        esp32.add_idf_component(name="espressif/cjson", ref="^1.7.19")
+    elif hasattr(esp32, "include_builtin_idf_component"):
         esp32.include_builtin_idf_component("json")
 
     # esp_websocket_client links esp-tls even for plain ws:// connections.
